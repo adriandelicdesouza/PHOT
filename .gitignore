@@ -1,0 +1,12 @@
+build/
+out/
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+.vs/
+*.user
+compile_commands.json
+phot.log
+phot.json
