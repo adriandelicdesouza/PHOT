@@ -1,0 +1,8 @@
+{
+  "$schema": "phot/plugin/v1",
+  "id": "sample.plugin",
+  "name": "Sample Plugin",
+  "version": "0.1.0",
+  "api_version": 1,
+  "dependencies": []
+}
