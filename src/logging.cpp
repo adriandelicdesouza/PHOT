@@ -4,6 +4,13 @@
 #include <mutex>
 #include <string>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 namespace phot {
 
 namespace {
@@ -17,13 +24,44 @@ FILE* log_file_handle() {
     static struct FileHolder {
         FILE* fp = nullptr;
         FileHolder() {
-            fp = std::fopen("./phot.log", "a");
-            if (fp) {
-                std::setvbuf(fp, nullptr, _IOLBF, 0);
+#ifdef _WIN32
+            wchar_t exe_path[MAX_PATH] = {};
+            DWORD len = ::GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
+            std::wstring log_path;
+            if (len > 0 && len < MAX_PATH) {
+                std::wstring dir(exe_path, len);
+                std::size_t sep = dir.find_last_of(L"\\/");
+                if (sep != std::wstring::npos) {
+                    dir.resize(sep + 1);
+                } else {
+                    dir.clear();
+                }
+                log_path = dir + L"phot.log";
+            } else {
+                log_path = L"phot.log";
             }
+            FILE* opened = nullptr;
+            if (_wfopen_s(&opened, log_path.c_str(), L"a") == 0 && opened != nullptr) {
+                fp = opened;
+                std::fwprintf(stdout, L"[INFO][logging] Opened log file: %ls\n", log_path.c_str());
+                std::fflush(stdout);
+            } else {
+                fp = nullptr;
+            }
+#else
+            const char* log_path = "./phot.log";
+            FILE* opened = std::fopen(log_path, "a");
+            if (opened != nullptr) {
+                fp = opened;
+                std::fprintf(stdout, "[INFO][logging] Opened log file: %s\n", log_path);
+                std::fflush(stdout);
+            } else {
+                fp = nullptr;
+            }
+#endif
         }
         ~FileHolder() {
-            if (fp) {
+            if (fp != nullptr) {
                 std::fflush(fp);
                 std::fclose(fp);
                 fp = nullptr;
