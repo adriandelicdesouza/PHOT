@@ -2,6 +2,7 @@
 
 set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/external/imgui")
 set(JSON_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/external/json/single_include")
+set(MINHOOK_DIR "${CMAKE_SOURCE_DIR}/external/minhook")
 
 if(NOT EXISTS "${IMGUI_DIR}/imgui.cpp")
     message(FATAL_ERROR "Dear ImGui submodule not found at ${IMGUI_DIR}. Run: git submodule update --init --recursive")
@@ -33,4 +34,21 @@ target_include_directories(imgui PUBLIC
 target_compile_features(imgui PUBLIC cxx_std_20)
 if(WIN32)
     target_link_libraries(imgui PUBLIC d3d11 dxgi)
+endif()
+
+if(WIN32)
+    if(NOT EXISTS "${MINHOOK_DIR}/include/MinHook.h")
+        message(FATAL_ERROR "MinHook submodule not found at ${MINHOOK_DIR}. Run: git submodule update --init --recursive")
+    endif()
+
+    add_library(minhook STATIC
+        "${MINHOOK_DIR}/src/buffer.c"
+        "${MINHOOK_DIR}/src/hook.c"
+        "${MINHOOK_DIR}/src/trampoline.c"
+        "${MINHOOK_DIR}/src/hde/hde64.c"
+    )
+    target_include_directories(minhook
+        PUBLIC  "${MINHOOK_DIR}/include"
+        PRIVATE "${MINHOOK_DIR}/src" "${MINHOOK_DIR}/src/hde"
+    )
 endif()

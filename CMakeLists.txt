@@ -50,7 +50,7 @@ add_executable(demo_host
 target_compile_features(demo_host PRIVATE cxx_std_20)
 target_link_libraries(demo_host PRIVATE phot imgui)
 if(WIN32)
-    target_link_libraries(demo_host PRIVATE d3d11 dxgi d3dcompiler)
+    target_link_libraries(demo_host PRIVATE d3d11 dxgi d3dcompiler minhook)
 endif()
 
 set_target_properties(demo_host PROPERTIES
